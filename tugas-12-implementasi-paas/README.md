@@ -40,13 +40,15 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 
 ## 1. Pengerjaan Kelompok
 **Cece (Developer & Local Tester):** Melengkapi kode `TODO` pada `app/app.py` (endpoint `/` dan `/health`), melakukan pengujian lokal menggunakan `venv`, serta melakukan *push* kode ke repositori GitHub
+
 **Yendy (Cloud & Deployment Engineer):** Melakukan *deploy* aplikasi ke platform PaaS (Render / PythonAnywhere), memverifikasi URL publik, dan mengambil *screenshot* halaman `/` serta `/health`
+
 **Zaki (Technical Writer & Analyst):** Menyusun dokumentasi dan analisis wajib pada file `README.md`.
 
 ## 2. Link Aplikasi yang Aktif & Screenshot Diakses dari Browser
 * **Platform PaaS:** Render (`Web Service` Free Tier)
-* **Link Aplikasi Aktif (`/`):** `[TODO Orang 2: masukkan URL publik aktif, mis. https://foodgo-paas.onrender.com]`
-* **Link Endpoint Health (`/health`):** `[TODO Orang 2: masukkan URL health check, mis. https://foodgo-paas.onrender.com/health]`
+* **Link Aplikasi Aktif (`/`):
+* **Link Endpoint Health (`/health`):
 
 ## 3. Tabel Perbandingan Tanggung Jawab Kelompok vs Platform (*Shared Responsibility Model*)
 Dalam komputasi awan, pengelolaan infrastruktur dan keamanan dibagi antara pengguna dan penyedia layanan berdasarkan model ***Shared Responsibility*** (yang akan dibahas lebih mendalam pada Tugas 14).
