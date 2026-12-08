@@ -36,24 +36,24 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 2. Tabel perbandingan **tanggung jawab kalian vs tanggung jawab platform** (kaitkan ke *Shared Responsibility* yang akan dibahas lebih dalam di Tugas 14).
 3. Apa yang terjadi jika aplikasi kalian butuh **library sistem operasi khusus** yang tidak didukung platform PaaS (mis. driver khusus) — jelaskan kapan justru IaaS/kontainer custom (Tugas 11) lebih tepat dibanding PaaS.
 
-## Analisis Kelompok Kita Tugas 12 (Pekan 12) — Implementasi PaaS (Studi Kasus FoodGo)
+### Analisis Kelompok Kita Tugas 12 (Pekan 12) — Implementasi PaaS (Studi Kasus FoodGo)
 
-## 1. Pengerjaan Kelompok
+### 1. Pengerjaan Kelompok
 **Cece (Developer & Local Tester):** Melengkapi kode `TODO` pada `app/app.py` (endpoint `/` dan `/health`), melakukan pengujian lokal menggunakan `venv`, serta melakukan *push* kode ke repositori GitHub
 
 **Yendy (Cloud & Deployment Engineer):** Melakukan *deploy* aplikasi ke platform PaaS (Render / PythonAnywhere), memverifikasi URL publik, dan mengambil *screenshot* halaman `/` serta `/health`
 
 **Zaki (Technical Writer & Analyst):** Menyusun dokumentasi dan analisis wajib pada file `README.md`.
 
-## 2. Link Aplikasi yang Aktif & Screenshot Diakses dari Browser
+### 2. Link Aplikasi yang Aktif & Screenshot Diakses dari Browser
 * **Platform PaaS:** Render (`Web Service` Free Tier)
 * **Link Aplikasi Aktif (`/`):
 * **Link Endpoint Health (`/health`):
 
-## 3. Tabel Perbandingan Tanggung Jawab Kelompok vs Platform (*Shared Responsibility Model*)
+### 3. Tabel Perbandingan Tanggung Jawab Kelompok vs Platform (*Shared Responsibility Model*)
 Dalam komputasi awan, pengelolaan infrastruktur dan keamanan dibagi antara pengguna dan penyedia layanan berdasarkan model ***Shared Responsibility*** (yang akan dibahas lebih mendalam pada Tugas 14).
 
-Berbeda dengan penerapan **IaaS** pada Tugas 11 di mana kelompok harus mengurus instalasi sistem operasi, *security patching*, konfigurasi web server (Nginx/Apache), pengaturan port/firewall, hingga sertifikat SSL secara mandiri—pada model **PaaS** sebagian besar lapisan tersebut dialihkan kepada penyedia platform:
+Berbeda dengan penerapan **IaaS** pada Tugas 11 di mana kelompok harus mengurus instalasi sistem operasi, *security patching*, konfigurasi web server (Nginx/Apache), pengaturan port/firewall, hingga sertifikat SSL secara mandiri pada model **PaaS** sebagian besar lapisan tersebut dialihkan kepada penyedia platform:
 
 | Komponen / Lapisan Sistem | Tanggung Jawab Kelompok (Developer) | Tanggung Jawab Platform PaaS | Penjelasan & Perbandingan dengan IaaS (Tugas 11) |
 | :--- | :---: | :---: | :--- |
@@ -67,7 +67,7 @@ Berbeda dengan penerapan **IaaS** pada Tugas 11 di mana kelompok harus mengurus 
 | **Sistem Operasi (OS) & *Security Patching*** | Tidak | **Ya** | Tidak perlu menjalankan `apt update/upgrade` atau menambal celah keamanan kernel OS. |
 | **Virtualisasi, Penyimpanan & Hardware Fisik** | Tidak | **Ya** | Server fisik, jaringan pusat data, dan lapisan virtualisasi dikelola penuh oleh penyedia PaaS. |
 
-## 4. Analisis Kebutuhan Library Sistem Operasi Khusus & Pemilihan IaaS / Kontainer Custom
+### 4. Analisis Kebutuhan Library Sistem Operasi Khusus & Pemilihan IaaS / Kontainer Custom
 
 ### Apa yang terjadi jika aplikasi membutuhkan library sistem operasi khusus yang tidak didukung PaaS?
 Pada layanan PaaS standar berbasis *managed runtime* (seperti Render Python native atau PythonAnywhere), pengembang berjalan di lingkungan terisolasi tanpa hak akses `root` dan tidak dapat menjalankan manajer paket sistem operasi (`apt-get`, `yum`, atau `apk`)
@@ -76,7 +76,7 @@ Apabila aplikasi Python memerlukan pustaka tingkat sistem operasi yang spesifik�
 1. **Proses *Build* Gagal:** Saat platform menjalankan `pip install -r requirements.txt`, kompilasi paket yang bergantung pada *header* atau *library* OS tersebut akan berhenti dengan pesan galat (seperti `fatal error: ... No such file or directory`)
 2. **Aplikasi Mengalami *Crash* saat Berjalan (*Runtime Error*):** Jika pustaka dipanggil secara dinamis ketika endpoint diakses, aplikasi akan langsung berhenti dengan galat seperti `OSError: cannot open shared object file` atau `ImportError`
 
-## 5. Kapan IaaS atau Kontainer Custom (Tugas 11) Lebih Tepat Dibanding PaaS?
+### 5. Kapan IaaS atau Kontainer Custom (Tugas 11) Lebih Tepat Dibanding PaaS?
 Pendekatan **IaaS** (mengelola VM sendiri) atau **Kontainer Custom menggunakan Docker** seperti pada Tugas 11 lebih tepat dipilih dibandingkan PaaS standar dalam kondisi berikut:
 1. **Ketergantungan pada Paket atau *Driver* OS Spesifik:** Aplikasi membutuhkan instalasi pustaka tingkat sistem, *driver* khusus, atau versi biner tertentu yang hanya dapat dipasang melalui perintah `apt-get install` di dalam VM atau `Dockerfile`
 2. **Kebutuhan Kustomisasi Web Server & Jaringan Tingkat Lanjut:** Sistem memerlukan pengaturan *reverse proxy* yang kompleks (misalnya aturan *caching* Nginx khusus, pembatasan *rate-limit* kustom, atau protokol komunikasi non-HTTP/TCP mentah)
