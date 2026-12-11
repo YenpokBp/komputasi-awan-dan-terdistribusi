@@ -10,8 +10,8 @@ Pengembang FoodGo ingin fokus menulis **kode aplikasi Python** tanpa mau menguru
 
 Berbeda dari tugas lain di repo ini, tugas ini **memang perlu mendaftar akun** di penyedia PaaS — tapi tetap **gratis, tanpa tagihan**, selama kalian pakai tingkatan *free tier* dan tidak memasukkan data kartu pembayaran ke fitur berbayar. Rekomendasi platform yang **tidak meminta kartu kredit sama sekali** untuk tier gratis:
 
-- **[Render](https://render.com/)** — free tier "Web Service", cukup daftar pakai akun GitHub, tidak perlu kartu kredit.
-- **[PythonAnywhere](https://www.pythonanywhere.com/)** — free tier "Beginner", tidak perlu kartu kredit.
+- **[Render](-)** — free tier "Web Service", cukup daftar pakai akun GitHub, tidak perlu kartu kredit.
+- **[PythonAnywhere](https://yenpokbp.pythonanywhere.com/)** — free tier "Beginner", tidak perlu kartu kredit.
 
 Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungkin meminta verifikasi kartu, itu **pilihan opsional dan risiko kalian sendiri** — pastikan paham batas *free tier*-nya dan set budget alert, jangan sampai tertagih. Dosen **tidak mewajibkan** platform yang meminta kartu kredit.
 
@@ -46,7 +46,7 @@ Jika kelompok kalian ingin coba platform lain (Railway, Fly.io, dll.) yang mungk
 **Zaki (Technical Writer & Analyst):** Menyusun dokumentasi dan analisis wajib pada file `README.md`.
 
 ### 2. Link Aplikasi yang Aktif & Screenshot Diakses dari Browser
-* **Platform PaaS:** Render (`Web Service` Free Tier)
+* **Platform PaaS:** PythonAnywhere (`Web Service` Free Tier)
 * **Link Aplikasi Aktif (`/`):
 * **Link Endpoint Health (`/health`):
 
