@@ -1,64 +1,48 @@
-
 """
-Tugas 13 - Aplikasi Sesudah Audit Twelve-Factor App
-Factor I, II, dan III
+Tugas 13 - Versi perbaikan dari bad_app.py (Twelve-Factor App).
+
+Semua konfigurasi dibaca dari environment variable (Factor III).
+Dependency tercantum dengan versi terkunci di requirements.txt (Factor II).
+Log ditulis ke stdout, sehingga tidak bergantung pada path file lokal.
 """
 
-import os
 import logging
+import os
+import sys
+
 import requests
-from dotenv import load_dotenv
 
-# Membaca konfigurasi dari file .env jika tersedia
-load_dotenv()
+WAJIB = ("DATABASE_URL", "PAYMENT_API_KEY", "PAYMENT_NOTIFY_URL")
 
-# Konfigurasi logging
 logging.basicConfig(
+    stream=sys.stdout,
     level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+    format="%(asctime)s %(levelname)s %(message)s",
 )
-
-logger = logging.getLogger(__name__)
-
-
-def get_required_env(key: str) -> str:
-    """Mengambil environment variable wajib."""
-    value = os.getenv(key)
-    if not value:
-        raise RuntimeError(
-            f"Environment variable {key} belum diatur."
-        )
-    return value
+logger = logging.getLogger("foodgo")
 
 
-# Konfigurasi aplikasi dari environment variable
-DATABASE_URL = get_required_env("DATABASE_URL")
-PAYMENT_API_KEY = get_required_env("PAYMENT_API_KEY")
-
-PAYMENT_NOTIFY_URL = os.getenv(
-    "PAYMENT_NOTIFY_URL",
-    "https://api.paymentgateway.example.com/v1/notify"
-)
-
-LOG_PATH = os.getenv("LOG_PATH", "logs/app.log")
+def muat_config():
+    """Baca konfigurasi dari environment; berhenti jika ada yang belum diisi."""
+    kurang = [nama for nama in WAJIB if not os.environ.get(nama)]
+    if kurang:
+        sys.exit(f"Environment variable belum diisi: {', '.join(kurang)}")
+    return {nama: os.environ[nama] for nama in WAJIB}
 
 
-def kirim_notifikasi_pembayaran(user_id, jumlah):
-    """Mengirim notifikasi pembayaran ke payment gateway."""
+def kirim_notifikasi_pembayaran(config, user_id, jumlah):
+    """Kirim notifikasi ke payment gateway eksternal (contoh, tidak dipanggil di main)."""
     response = requests.post(
-        PAYMENT_NOTIFY_URL,
-        headers={"Authorization": f"Bearer {PAYMENT_API_KEY}"},
+        config["PAYMENT_NOTIFY_URL"],
+        headers={"Authorization": f"Bearer {config['PAYMENT_API_KEY']}"},
         json={"user_id": user_id, "jumlah": jumlah},
         timeout=10,
     )
     return response.status_code
 
 
-def catat_log(pesan):
-    """Mencatat log menggunakan logging."""
-    logger.info(pesan)
-
-
 if __name__ == "__main__":
-    logger.info("Konfigurasi database berhasil dimuat.")
-    catat_log("Aplikasi dimulai")
+    muat_config()
+    # URL database tidak dicetak karena memuat password.
+    logger.info("Konfigurasi database dimuat")
+    logger.info("Aplikasi dimulai")
