@@ -1,8 +1,20 @@
 # Jurnal Proses — Tugas 14
 
 ## Hasil scan Gitleaks
-- Temuan (jika ada) dan bagaimana ditindaklanjuti: Total **94 commit** yang dipindai, Gitleaks menemukan **1 temuan (*leak*)** berupa `PAYMENT_API_KEY` (rule `stripe-access-token`) pada file `tugas-13-saas-twelve-factor/app/bad_app.py` baris 16 (commit `5bdf092f9d6d7fc84410907a34d7786e34d24132`, tanggal `2026-07-16`).
-- Tindak Lanjut: Kredensial tersebut merupakan *dummy key* yang memang sengaja dibuat sebagai bahan latihan pada Tugas 13 (`bad_app.py`), bukan kredensial produksi asli sehingga tidak memerlukan pencabutan (*revoke*) pada layanan nyata. Temuan ini tetap didokumentasikan dan laporan lengkapnya disimpan di `bukti/gitleaks-report.json`. 
+
+Kami memindai seluruh riwayat commit (101 commit) dan menemukan 2 temuan,
+keduanya terdeteksi sebagai Stripe access token. Laporan lengkapnya ada di
+`bukti/gitleaks-report.json`, dengan nilai kunci yang sudah disensor (`--redact`).
+
+1. **`bad_app.py` (Tugas 13), baris 16, commit `5bdf092`**
+   Ini kunci contoh yang memang sengaja ditaruh di sana untuk bahan latihan,
+   jadi bukan kunci asli.
+
+2. **`gitleaks-report.json` (Tugas 14), baris 10, commit `6bc9491`**
+   Temuan ini muncul karena laporan scan yang lama ter-commit tanpa disensor,
+   sehingga kunci dari temuan pertama ikut tersalin ke dalamnya.
+
+Dari temuan kedua, kami belajar bahwa laporan scan juga bisa membocorkan rahasia. Laporan terbaru sudah disensor, tetapi nilai lamanya masih tersimpan di riwayat Git. Karena hanya kunci latihan, riwayatnya kami biarkan. Kalau itu kunci asli, kuncinya harus segera dicabut dan diganti.
 
 ## Kendala setup GitHub Secrets/Actions
 - ...
