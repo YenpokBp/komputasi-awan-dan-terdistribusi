@@ -13,16 +13,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # TODO 1: pastikan kalian sudah membuat secret bernama DUMMY_API_KEY
-      # di Settings -> Secrets and variables -> Actions repo GitHub kalian.
-
+      # Secret DUMMY_API_KEY dibuat di Settings -> Secrets and variables -> Actions
       - name: Pakai secret sebagai environment variable
         env:
           DUMMY_API_KEY: ${{ secrets.DUMMY_API_KEY }}
         run: |
-          # TODO 2: tulis command yang MENGGUNAKAN $DUMMY_API_KEY (mis. simulasi
-          # memanggil API), tapi JANGAN PERNAH mencetak nilainya langsung
-          # (mis. jangan `echo $DUMMY_API_KEY`). Buktikan GitHub otomatis
-          # mask nilainya jika sampai tercetak.
+          if [ -z "$DUMMY_API_KEY" ]; then
+            echo "Secret belum diset"
+            exit 1
+          fi
           echo "Panjang API key yang dipakai: ${#DUMMY_API_KEY} karakter"
-          echo "TODO: tambahkan langkah lain yang benar-benar memakai secret ini"
+
+          # Simulasi memanggil API: menandatangani request dengan secret
+          SIGNATURE=$(printf 'GET /data' | openssl dgst -sha256 -hmac "$DUMMY_API_KEY" | awk '{print $NF}')
+          echo "Request ditandatangani: $SIGNATURE"
