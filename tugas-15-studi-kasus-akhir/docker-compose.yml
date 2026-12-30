@@ -11,7 +11,7 @@ services:
       RABBITMQ_DEFAULT_PASS: guest
 
   minio:
-    image: minio/minio
+    image: pgsty/minio
     ports:
       - "9000:9000"    # API S3-compatible
       - "9001:9001"    # Dashboard web

@@ -9,6 +9,7 @@ import json
 import random
 import threading
 import time
+import uuid
 from datetime import datetime
 import pika
 
@@ -26,6 +27,7 @@ def buat_data_sensor(id_sensor, jenis_sensor):
         nilai = {"terisi": random.randint(0, 50)}
 
     data = {
+        "id_pesan": uuid.uuid4().hex,
         "sensor_id": id_sensor,
         "jenis": jenis_sensor,
         "waktu": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -33,36 +35,38 @@ def buat_data_sensor(id_sensor, jenis_sensor):
     }
     return data
 
+
 def jalankan_sensor(id_sensor, jenis_sensor, jeda_detik):
-    """Menjalankan satu sensor untuk terus mengirim data ke RabbitMQ."""
-    # 1. Buka koneksi ke RabbitMQ
-    koneksi = pika.BlockingConnection(
-        pika.ConnectionParameters(host=RABBITMQ_HOST)
-    )
-    channel = koneksi.channel()
-    # 2. Pastikan antrean sudah ada (durable=True agar antrean tidak hilang saat restart)
-    channel.queue_declare(queue=QUEUE_NAME, durable=True)
+    """Mengirim data terus-menerus, menyambung ulang jika RabbitMQ terputus."""
+    pesan_json = None  # disimpan sampai broker mengonfirmasi sudah menerima
 
-    try:
-        while True:
-            # 3. Buat data sensor lalu ubah menjadi teks JSON
-            data = buat_data_sensor(id_sensor, jenis_sensor)
-            pesan_json = json.dumps(data)
-
-            # 4. Kirim pesan ke antrean RabbitMQ
-            channel.basic_publish(
-                exchange="",
-                routing_key=QUEUE_NAME,
-                body=pesan_json,
-                properties=pika.BasicProperties(delivery_mode=2),  #pesan disimpan ke disk
+    while True:
+        try:
+            koneksi = pika.BlockingConnection(
+                pika.ConnectionParameters(host=RABBITMQ_HOST)
             )
-            print(f"[KIRIM] {id_sensor} -> {pesan_json}")
-            time.sleep(jeda_detik)  #jeda sebelum kirim lagi
+            channel = koneksi.channel()
+            channel.queue_declare(queue=QUEUE_NAME, durable=True)
+            channel.confirm_delivery()  # broker wajib mengonfirmasi tiap pesan
 
-    except KeyboardInterrupt:
-        print(f"[STOP] {id_sensor} dihentikan.")
-    finally:
-        koneksi.close()
+            while True:
+                if pesan_json is None:
+                    pesan_json = json.dumps(buat_data_sensor(id_sensor, jenis_sensor))
+
+                channel.basic_publish(
+                    exchange="",
+                    routing_key=QUEUE_NAME,
+                    body=pesan_json,
+                    properties=pika.BasicProperties(delivery_mode=2),
+                    mandatory=True,
+                )
+                print(f"[KIRIM] {id_sensor} -> {pesan_json}")
+                pesan_json = None
+                koneksi.sleep(jeda_detik)
+
+        except pika.exceptions.AMQPError as e:
+            print(f"[ULANG] {id_sensor}: RabbitMQ bermasalah ({e!r}), coba lagi 3 detik")
+            time.sleep(3)
 
 if __name__ == "__main__":
     #Daftar sensor: (id_sensor, jenis_sensor, jeda_detik)

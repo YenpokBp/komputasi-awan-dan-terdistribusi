@@ -5,7 +5,7 @@ sebagai object JSON (simulasi menyimpan data ke "cloud storage").
 
 import io
 import json
-from datetime import datetime
+import time
 import pika
 from minio import Minio
 
@@ -37,8 +37,7 @@ def hubungkan_minio():
 def simpan_ke_minio(minio_client, data_dict):
     """Menyimpan satu dictionary Python sebagai file JSON di MinIO."""
     id_sensor = data_dict.get("sensor_id", "unknown")
-    waktu_file = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-    nama_file = f"{id_sensor}/{waktu_file}.json"
+    nama_file = f"{id_sensor}/{data_dict['id_pesan']}.json"
 
     # Ubah dictionary ke bytes JSON agar bisa di-upload ke MinIO
     isi_bytes = json.dumps(data_dict, indent=2).encode("utf-8")
@@ -53,35 +52,44 @@ def simpan_ke_minio(minio_client, data_dict):
     return nama_file
 
 def main():
-    # 1. Siapkan MinIO
-    minio_client = hubungkan_minio()
+    minio_client = None
 
-    # 2. Siapkan koneksi ke RabbitMQ
-    koneksi = pika.BlockingConnection(
-        pika.ConnectionParameters(host=RABBITMQ_HOST)
-    )
-    channel = koneksi.channel()
-    channel.queue_declare(queue=QUEUE_NAME, durable=True)
-
-    # 3. Fungsi yang otomatis jalan setiap ada 1 pesan masuk
     def saat_pesan_masuk(ch, method, properties, body):
-        data = json.loads(body.decode("utf-8"))
-        nama_file = simpan_ke_minio(minio_client, data)
+        try:
+            data = json.loads(body.decode("utf-8"))
+            nama_file = simpan_ke_minio(minio_client, data)
+        except (ValueError, KeyError) as e:
+            print(f"[BUANG] Pesan rusak: {e!r}")
+            ch.basic_reject(delivery_tag=method.delivery_tag, requeue=False)
+            return
+        except Exception as e:
+            print(f"[TUNDA] Gagal menyimpan ({e!r}), pesan dikembalikan ke antrean")
+            ch.connection.sleep(3)
+            ch.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
+            return
+
         print(f"[SIMPAN] {BUCKET_NAME}/{nama_file}")
+        ch.basic_ack(delivery_tag=method.delivery_tag)  # hanya setelah tersimpan
 
-        # Beri tanda ke RabbitMQ bahwa pesan sudah aman tersimpan
-        ch.basic_ack(delivery_tag=method.delivery_tag)
+    while True:
+        try:
+            minio_client = hubungkan_minio()
+            koneksi = pika.BlockingConnection(
+                pika.ConnectionParameters(host=RABBITMQ_HOST)
+            )
+            channel = koneksi.channel()
+            channel.queue_declare(queue=QUEUE_NAME, durable=True)
+            channel.basic_qos(prefetch_count=1)
+            channel.basic_consume(queue=QUEUE_NAME, on_message_callback=saat_pesan_masuk)
+            print("Menunggu data dari RabbitMQ... Tekan Ctrl+C untuk berhenti.")
+            channel.start_consuming()
+        except KeyboardInterrupt:
+            print("\nProgram consumer selesai.")
+            break
+        except Exception as e:
+            print(f"[ULANG] Layanan belum siap ({e!r}), coba lagi 3 detik")
+            time.sleep(3)
 
-    # 4. Mulai mendengarkan antrean
-    channel.basic_consume(queue=QUEUE_NAME, on_message_callback=saat_pesan_masuk)
-    print("Menunggu data dari RabbitMQ... Tekan Ctrl+C untuk berhenti.")
-
-    try:
-        channel.start_consuming()
-    except KeyboardInterrupt:
-        print("\nProgram consumer selesai.")
-    finally:
-        koneksi.close()
 
 if __name__ == "__main__":
     main()

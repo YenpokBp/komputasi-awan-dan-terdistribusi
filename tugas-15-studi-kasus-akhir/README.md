@@ -54,8 +54,47 @@ Dashboard RabbitMQ: `http://localhost:15672` (login default `guest`/`guest`).
 
 1. Lengkapi semua `# TODO` di skeleton (atau ganti dengan implementasi konsep alternatif pilihan kalian).
 2. Jalankan sistem end-to-end, buktikan data sensor benar-benar tersimpan di MinIO (screenshot dashboard MinIO menunjukkan object baru muncul, atau list via `mc`/API).
-3. Simulasikan **satu skenario gangguan** (mis. matikan `consumer_to_storage.py` sementara sensor tetap mengirim, lalu nyalakan lagi — buktikan data tidak hilang karena tertampung di antrean RabbitMQ) — ini adalah pembuktian nyata konsep *asynchronous decoupling* yang dipelajari sejak Tugas 4.
+3. Simulasikan **satu skenario gangguan** (mis. matikan `consumer_to_storage.py` sementara sensor tetap mengirim, lalu nyalakan lagi — buktikan data tidak hilang karena tertampung di antrean RabbitMQ) — ini adalah pembuktian nyata konsep *asynchronous decoupling* yang dipelajari sejak Tugas 
+
+## Skenario gangguan: processor mati
+
+Processor dihentikan sementara sensor tetap mengirim data. Setelah itu sensor dihentikan dan processor dinyalakan kembali.
+
+| Pengukuran | Jumlah |
+|---|---|
+| Object di MinIO saat processor mati (A) | 81 |
+| Pesan menunggu di antrean (B) | 69 |
+| Object di MinIO setelah processor menyala lagi (C) | 150 |
+
+C = A + B, sehingga semua pesan yang tertampung berhasil disimpan. Sensor tetap bisa mengirim walaupun processor mati (*asynchronous decoupling*).
+
+![Antrean saat processor mati](bukti/03-antrean-saat-processor-mati.png)
+![Antrean setelah processor menyala](bukti/04-antrean-setelah-processor-nyala.png)
+![Jumlah object akhir](bukti/05-jumlah-object-akhir.png)
+
 4. Tulis laporan akhir di `README.md`: arsitektur final (diagram Mermaid), konsep sistem terdistribusi yang diintegrasikan dan kenapa, serta refleksi menyeluruh — apa yang paling sulit sepanjang semester, dan bagaimana 15 tugas ini saling terhubung membentuk pemahaman utuh.
+
+## Arsitektur
+flowchart LR
+    U[Sensor udara] --> Q
+    L[Sensor lampu] --> Q
+    P[Sensor parkir] --> Q
+    Q[(RabbitMQ<br/>antrean durable: sensor_data)] --> C[Processor]
+    C -->|put_object| M[(MinIO<br/>bucket: smart-city-data)]
+    C -.->|ack setelah tersimpan| Q
+
+## Konsep yang diintegrasikan: Message Queue (Tugas 4)
+
+Sensor dan processor tidak berkomunikasi langsung. Saat processor mati, pesan menunggu di antrean.
+
+| Keputusan | Alasan |
+|---|---|
+| Antrean durable, pesan persistent | Data bertahan saat broker di-restart |
+| Publisher confirms | Sensor tahu pesan sudah diterima broker |
+| Ack manual setelah `put_object` | Pesan dikirim ulang jika processor gagal |
+| Nama object dari `id_pesan` | Pengiriman ulang tidak membuat duplikat |
+
+Batasan: selama RabbitMQ mati, sensor hanya menahan satu pesan dan berhenti membuat data baru. Broker juga hanya satu node.
 
 ## Struktur Submission
 
